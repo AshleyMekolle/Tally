@@ -20,3 +20,18 @@ def add_price_error(case: Case, extra: Decimal) -> Case:
     ]
 
     return bad
+
+
+def add_total_error(case: Case, extra: Decimal) -> Case:
+    """Return a copy of the case where the invoice total is too high."""
+    bad = case.model_copy(deep=True)
+
+    bad.invoice.total = bad.invoice.total + extra
+    bad.expected_exceptions = [
+        ExpectedException(
+            type=ExceptionType.TOTAL_CALCULATION_MISMATCH,
+            amount_at_risk=extra,
+        )
+    ]
+
+    return bad

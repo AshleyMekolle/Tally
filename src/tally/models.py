@@ -34,6 +34,7 @@ class ExpectedException(BaseModel):
     type: ExceptionType
     amount_at_risk: Decimal | None = None
 
+
 class DeliveredItem(BaseModel):
     description: str
     quantity: int
@@ -41,7 +42,7 @@ class DeliveredItem(BaseModel):
 
 class PurchaseOrder(BaseModel):
     supplier_name: str
-    po_number: str 
+    po_number: str
     currency: str
     line_items: list[LineItem]
 
@@ -50,7 +51,6 @@ class Delivery(BaseModel):
     po_number: str
     delivery_date: date
     items: list[DeliveredItem]
-
 
 
 class Case(BaseModel):
