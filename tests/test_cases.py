@@ -18,3 +18,9 @@ def test_case_is_valid(path):
     case = Case.model_validate_json(path.read_text(encoding="utf-8"))
     assert case.case_id == path.stem
     assert isinstance(case.invoice.total, Decimal)
+
+def test_duplicate_case_has_matching_past_invoice():
+    path = CASES_DIR / "TAL_005.json"
+    case = Case.model_validate_json(path.read_text(encoding="utf-8"))
+    assert len(case.past_invoices) == 1
+    assert case.past_invoices[0].invoice_number == case.invoice.invoice_number

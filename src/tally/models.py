@@ -40,3 +40,4 @@ class Case(BaseModel):
     language: str
     invoice: Invoice
     expected_exceptions: list[ExpectedException]
+    past_invoices: list[Invoice] = []

@@ -1,0 +1,25 @@
+{
+  "case_id": "TAL_004",
+  "language": "en",
+  "invoice": {
+    "supplier_name": "Kigali Fresh Supplies",
+    "invoice_number": "INV-904",
+    "invoice_date": "2026-11-02",
+    "currency": "RWF",
+    "line_items": [
+      {
+        "description": "rice, bag",
+        "quantity": 50,
+        "unit_price": "20000",
+        "line_total": "1000000"
+      }
+    ],
+    "total": "1100000"
+  },
+  "expected_exceptions": [
+    {
+      "type": "missing_po_reference",
+      "amount_at_risk": null
+    }
+  ]
+}
