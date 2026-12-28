@@ -24,3 +24,9 @@ def test_duplicate_case_has_matching_past_invoice():
     case = Case.model_validate_json(path.read_text(encoding="utf-8"))
     assert len(case.past_invoices) == 1
     assert case.past_invoices[0].invoice_number == case.invoice.invoice_number
+
+def test_quantity_case_has_po_and_delivery():
+    path = CASES_DIR / "TAL_006.json"
+    case = Case.model_validate_json(path.read_text(encoding="utf-8"))
+    assert case.purchase_orders[0].line_items[0].quantity == 100
+    assert case.deliveries[0].items[0].quantity == 90

@@ -1,0 +1,50 @@
+{
+  "case_id": "TAL_006",
+  "language": "en",
+  "invoice": {
+    "supplier_name": "Musanze Grains",
+    "invoice_number": "INV-500",
+    "invoice_date": "2026-11-05",
+    "po_number": "PO-105",
+    "currency": "RWF",
+    "line_items": [
+      {
+        "description": "maize flour, bag",
+        "quantity": 100,
+        "unit_price": "10000",
+        "line_total": "1000000"
+      }
+    ],
+    "total": "1000000"
+  },
+  "expected_exceptions": [
+    {
+      "type": "quantity_mismatch",
+      "amount_at_risk": "100000"
+    }
+  ],
+  "purchase_orders": [
+    {
+      "po_number": "PO-105",
+      "supplier_name": "Musanze Grains",
+      "currency": "RWF",
+      "line_items": [
+        {
+          "description": "maize flour, bag",
+          "quantity": 100,
+          "unit_price": "10000",
+          "line_total": "1000000"
+        }
+      ]
+    }
+  ],
+  "deliveries": [
+    {
+      "po_number": "PO-105",
+      "delivery_date": "2026-11-04",
+      "items": [
+        { "description": "maize flour, bag", "quantity": 90 }
+      ]
+    }
+  ]
+}
