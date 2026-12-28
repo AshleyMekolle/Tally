@@ -1,0 +1,71 @@
+{
+  "case_id": "HOLD_008",
+  "language": "en",
+  "invoice": {
+    "supplier_name": "Akagera Supplies",
+    "invoice_number": "INV-2008",
+    "invoice_date": "2026-11-09",
+    "po_number": "PO-208",
+    "currency": "RWF",
+    "line_items": [
+      {
+        "description": "salt, carton",
+        "quantity": 130,
+        "unit_price": "9000",
+        "line_total": "1170000"
+      }
+    ],
+    "total": "1170000"
+  },
+  "expected_exceptions": [
+    {
+      "type": "duplicate_invoice",
+      "amount_at_risk": "1170000"
+    }
+  ],
+  "past_invoices": [
+    {
+      "supplier_name": "Akagera Supplies",
+      "invoice_number": "INV-2008",
+      "invoice_date": "2026-11-02",
+      "po_number": "PO-208",
+      "currency": "RWF",
+      "line_items": [
+        {
+          "description": "salt, carton",
+          "quantity": 130,
+          "unit_price": "9000",
+          "line_total": "1170000"
+        }
+      ],
+      "total": "1170000"
+    }
+  ],
+  "purchase_orders": [
+    {
+      "supplier_name": "Akagera Supplies",
+      "po_number": "PO-208",
+      "currency": "RWF",
+      "line_items": [
+        {
+          "description": "salt, carton",
+          "quantity": 130,
+          "unit_price": "9000",
+          "line_total": "1170000"
+        }
+      ]
+    }
+  ],
+  "deliveries": [
+    {
+      "po_number": "PO-208",
+      "delivery_date": "2026-11-07",
+      "items": [
+        {
+          "description": "salt, carton",
+          "quantity": 130
+        }
+      ]
+    }
+  ]
+}

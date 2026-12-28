@@ -1,0 +1,54 @@
+{
+  "case_id": "HOLD_005",
+  "language": "fr",
+  "invoice": {
+    "supplier_name": "Huye Traders",
+    "invoice_number": "INV-2005",
+    "invoice_date": "2026-11-06",
+    "po_number": "PO-205",
+    "currency": "RWF",
+    "line_items": [
+      {
+        "description": "huile de cuisson, carton",
+        "quantity": 110,
+        "unit_price": "32000",
+        "line_total": "3520000"
+      }
+    ],
+    "total": "3520000"
+  },
+  "expected_exceptions": [
+    {
+      "type": "quantity_mismatch",
+      "amount_at_risk": "160000"
+    }
+  ],
+  "past_invoices": [],
+  "purchase_orders": [
+    {
+      "supplier_name": "Huye Traders",
+      "po_number": "PO-205",
+      "currency": "RWF",
+      "line_items": [
+        {
+          "description": "cooking oil, carton",
+          "quantity": 110,
+          "unit_price": "32000",
+          "line_total": "3520000"
+        }
+      ]
+    }
+  ],
+  "deliveries": [
+    {
+      "po_number": "PO-205",
+      "delivery_date": "2026-11-04",
+      "items": [
+        {
+          "description": "cooking oil, carton",
+          "quantity": 105
+        }
+      ]
+    }
+  ]
+}

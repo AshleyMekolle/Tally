@@ -1,0 +1,54 @@
+{
+  "case_id": "HOLD_010",
+  "language": "en",
+  "invoice": {
+    "supplier_name": "Akagera Supplies",
+    "invoice_number": "INV-2010",
+    "invoice_date": "2026-11-11",
+    "po_number": "PO-210",
+    "currency": "RWF",
+    "line_items": [
+      {
+        "description": "cooking oil, carton",
+        "quantity": 40,
+        "unit_price": "32000",
+        "line_total": "1280000"
+      }
+    ],
+    "total": "1280000"
+  },
+  "expected_exceptions": [
+    {
+      "type": "quantity_mismatch",
+      "amount_at_risk": "160000"
+    }
+  ],
+  "past_invoices": [],
+  "purchase_orders": [
+    {
+      "supplier_name": "Akagera Supplies",
+      "po_number": "PO-210",
+      "currency": "RWF",
+      "line_items": [
+        {
+          "description": "cooking oil, carton",
+          "quantity": 40,
+          "unit_price": "32000",
+          "line_total": "1280000"
+        }
+      ]
+    }
+  ],
+  "deliveries": [
+    {
+      "po_number": "PO-210",
+      "delivery_date": "2026-11-09",
+      "items": [
+        {
+          "description": "cooking oil, carton",
+          "quantity": 35
+        }
+      ]
+    }
+  ]
+}

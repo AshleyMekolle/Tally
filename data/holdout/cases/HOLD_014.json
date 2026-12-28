@@ -1,0 +1,54 @@
+{
+  "case_id": "HOLD_014",
+  "language": "en",
+  "invoice": {
+    "supplier_name": "Huye Traders",
+    "invoice_number": "INV-2014",
+    "invoice_date": "2026-11-15",
+    "po_number": null,
+    "currency": "RWF",
+    "line_items": [
+      {
+        "description": "salt, carton",
+        "quantity": 140,
+        "unit_price": "9000",
+        "line_total": "1260000"
+      }
+    ],
+    "total": "1260000"
+  },
+  "expected_exceptions": [
+    {
+      "type": "missing_po_reference",
+      "amount_at_risk": null
+    }
+  ],
+  "past_invoices": [],
+  "purchase_orders": [
+    {
+      "supplier_name": "Huye Traders",
+      "po_number": "PO-214",
+      "currency": "RWF",
+      "line_items": [
+        {
+          "description": "salt, carton",
+          "quantity": 140,
+          "unit_price": "9000",
+          "line_total": "1260000"
+        }
+      ]
+    }
+  ],
+  "deliveries": [
+    {
+      "po_number": "PO-214",
+      "delivery_date": "2026-11-13",
+      "items": [
+        {
+          "description": "salt, carton",
+          "quantity": 140
+        }
+      ]
+    }
+  ]
+}

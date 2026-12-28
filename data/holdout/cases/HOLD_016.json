@@ -1,0 +1,49 @@
+{
+  "case_id": "HOLD_016",
+  "language": "en",
+  "invoice": {
+    "supplier_name": "Nyungwe Wholesale",
+    "invoice_number": "INV-2016",
+    "invoice_date": "2026-11-17",
+    "po_number": "PO-216",
+    "currency": "RWF",
+    "line_items": [
+      {
+        "description": "salt, carton",
+        "quantity": 180,
+        "unit_price": "9000",
+        "line_total": "1620000"
+      }
+    ],
+    "total": "1620000"
+  },
+  "expected_exceptions": [],
+  "past_invoices": [],
+  "purchase_orders": [
+    {
+      "supplier_name": "Nyungwe Wholesale",
+      "po_number": "PO-216",
+      "currency": "RWF",
+      "line_items": [
+        {
+          "description": "salt, carton",
+          "quantity": 180,
+          "unit_price": "9000",
+          "line_total": "1620000"
+        }
+      ]
+    }
+  ],
+  "deliveries": [
+    {
+      "po_number": "PO-216",
+      "delivery_date": "2026-11-15",
+      "items": [
+        {
+          "description": "salt, carton",
+          "quantity": 180
+        }
+      ]
+    }
+  ]
+}

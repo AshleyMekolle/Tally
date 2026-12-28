@@ -1,0 +1,49 @@
+{
+  "case_id": "HOLD_019",
+  "language": "fr",
+  "invoice": {
+    "supplier_name": "Rubavu Foods",
+    "invoice_number": "INV-2019",
+    "invoice_date": "2026-11-20",
+    "po_number": "PO-219",
+    "currency": "RWF",
+    "line_items": [
+      {
+        "description": "sucre, sac",
+        "quantity": 30,
+        "unit_price": "45000",
+        "line_total": "1350000"
+      }
+    ],
+    "total": "1350000"
+  },
+  "expected_exceptions": [],
+  "past_invoices": [],
+  "purchase_orders": [
+    {
+      "supplier_name": "Rubavu Foods",
+      "po_number": "PO-219",
+      "currency": "RWF",
+      "line_items": [
+        {
+          "description": "sugar, bag",
+          "quantity": 30,
+          "unit_price": "45000",
+          "line_total": "1350000"
+        }
+      ]
+    }
+  ],
+  "deliveries": [
+    {
+      "po_number": "PO-219",
+      "delivery_date": "2026-11-18",
+      "items": [
+        {
+          "description": "sugar, bag",
+          "quantity": 30
+        }
+      ]
+    }
+  ]
+}

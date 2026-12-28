@@ -1,0 +1,54 @@
+{
+  "case_id": "HOLD_004",
+  "language": "en",
+  "invoice": {
+    "supplier_name": "Rubavu Foods",
+    "invoice_number": "INV-2004",
+    "invoice_date": "2026-11-05",
+    "po_number": null,
+    "currency": "RWF",
+    "line_items": [
+      {
+        "description": "salt, carton",
+        "quantity": 20,
+        "unit_price": "9000",
+        "line_total": "180000"
+      }
+    ],
+    "total": "180000"
+  },
+  "expected_exceptions": [
+    {
+      "type": "missing_po_reference",
+      "amount_at_risk": null
+    }
+  ],
+  "past_invoices": [],
+  "purchase_orders": [
+    {
+      "supplier_name": "Rubavu Foods",
+      "po_number": "PO-204",
+      "currency": "RWF",
+      "line_items": [
+        {
+          "description": "salt, carton",
+          "quantity": 20,
+          "unit_price": "9000",
+          "line_total": "180000"
+        }
+      ]
+    }
+  ],
+  "deliveries": [
+    {
+      "po_number": "PO-204",
+      "delivery_date": "2026-11-03",
+      "items": [
+        {
+          "description": "salt, carton",
+          "quantity": 20
+        }
+      ]
+    }
+  ]
+}

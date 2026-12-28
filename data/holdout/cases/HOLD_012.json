@@ -1,0 +1,54 @@
+{
+  "case_id": "HOLD_012",
+  "language": "en",
+  "invoice": {
+    "supplier_name": "Akagera Supplies",
+    "invoice_number": "INV-2012",
+    "invoice_date": "2026-11-13",
+    "po_number": "PO-212",
+    "currency": "RWF",
+    "line_items": [
+      {
+        "description": "sugar, bag",
+        "quantity": 20,
+        "unit_price": "45000",
+        "line_total": "900000"
+      }
+    ],
+    "total": "925000"
+  },
+  "expected_exceptions": [
+    {
+      "type": "total_calculation_mismatch",
+      "amount_at_risk": "25000"
+    }
+  ],
+  "past_invoices": [],
+  "purchase_orders": [
+    {
+      "supplier_name": "Akagera Supplies",
+      "po_number": "PO-212",
+      "currency": "RWF",
+      "line_items": [
+        {
+          "description": "sugar, bag",
+          "quantity": 20,
+          "unit_price": "45000",
+          "line_total": "900000"
+        }
+      ]
+    }
+  ],
+  "deliveries": [
+    {
+      "po_number": "PO-212",
+      "delivery_date": "2026-11-11",
+      "items": [
+        {
+          "description": "sugar, bag",
+          "quantity": 20
+        }
+      ]
+    }
+  ]
+}

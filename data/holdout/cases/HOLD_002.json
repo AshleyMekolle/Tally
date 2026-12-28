@@ -1,0 +1,54 @@
+{
+  "case_id": "HOLD_002",
+  "language": "en",
+  "invoice": {
+    "supplier_name": "Rubavu Foods",
+    "invoice_number": "INV-2002",
+    "invoice_date": "2026-11-03",
+    "po_number": "PO-202",
+    "currency": "RWF",
+    "line_items": [
+      {
+        "description": "cooking oil, carton",
+        "quantity": 190,
+        "unit_price": "32000",
+        "line_total": "6080000"
+      }
+    ],
+    "total": "6105000"
+  },
+  "expected_exceptions": [
+    {
+      "type": "total_calculation_mismatch",
+      "amount_at_risk": "25000"
+    }
+  ],
+  "past_invoices": [],
+  "purchase_orders": [
+    {
+      "supplier_name": "Rubavu Foods",
+      "po_number": "PO-202",
+      "currency": "RWF",
+      "line_items": [
+        {
+          "description": "cooking oil, carton",
+          "quantity": 190,
+          "unit_price": "32000",
+          "line_total": "6080000"
+        }
+      ]
+    }
+  ],
+  "deliveries": [
+    {
+      "po_number": "PO-202",
+      "delivery_date": "2026-11-01",
+      "items": [
+        {
+          "description": "cooking oil, carton",
+          "quantity": 190
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "case_id": "HOLD_020",
+  "language": "en",
+  "invoice": {
+    "supplier_name": "Nyungwe Wholesale",
+    "invoice_number": "INV-2020",
+    "invoice_date": "2026-11-21",
+    "po_number": "PO-220",
+    "currency": "RWF",
+    "line_items": [
+      {
+        "description": "cooking oil, carton",
+        "quantity": 170,
+        "unit_price": "32000",
+        "line_total": "5440000"
+      }
+    ],
+    "total": "5440000"
+  },
+  "expected_exceptions": [],
+  "past_invoices": [],
+  "purchase_orders": [
+    {
+      "supplier_name": "Nyungwe Wholesale",
+      "po_number": "PO-220",
+      "currency": "RWF",
+      "line_items": [
+        {
+          "description": "cooking oil, carton",
+          "quantity": 170,
+          "unit_price": "32000",
+          "line_total": "5440000"
+        }
+      ]
+    }
+  ],
+  "deliveries": [
+    {
+      "po_number": "PO-220",
+      "delivery_date": "2026-11-19",
+      "items": [
+        {
+          "description": "cooking oil, carton",
+          "quantity": 170
+        }
+      ]
+    }
+  ]
+}

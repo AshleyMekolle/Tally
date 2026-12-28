@@ -1,0 +1,54 @@
+{
+  "case_id": "HOLD_011",
+  "language": "fr",
+  "invoice": {
+    "supplier_name": "Akagera Supplies",
+    "invoice_number": "INV-2011",
+    "invoice_date": "2026-11-12",
+    "po_number": "PO-211",
+    "currency": "RWF",
+    "line_items": [
+      {
+        "description": "haricots, sac",
+        "quantity": 160,
+        "unit_price": "39500",
+        "line_total": "6320000"
+      }
+    ],
+    "total": "6320000"
+  },
+  "expected_exceptions": [
+    {
+      "type": "unit_price_mismatch",
+      "amount_at_risk": "240000"
+    }
+  ],
+  "past_invoices": [],
+  "purchase_orders": [
+    {
+      "supplier_name": "Akagera Supplies",
+      "po_number": "PO-211",
+      "currency": "RWF",
+      "line_items": [
+        {
+          "description": "beans, bag",
+          "quantity": 160,
+          "unit_price": "38000",
+          "line_total": "6080000"
+        }
+      ]
+    }
+  ],
+  "deliveries": [
+    {
+      "po_number": "PO-211",
+      "delivery_date": "2026-11-10",
+      "items": [
+        {
+          "description": "beans, bag",
+          "quantity": 160
+        }
+      ]
+    }
+  ]
+}

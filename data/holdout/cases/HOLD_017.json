@@ -1,0 +1,49 @@
+{
+  "case_id": "HOLD_017",
+  "language": "fr",
+  "invoice": {
+    "supplier_name": "Nyungwe Wholesale",
+    "invoice_number": "INV-2017",
+    "invoice_date": "2026-11-18",
+    "po_number": "PO-217",
+    "currency": "RWF",
+    "line_items": [
+      {
+        "description": "haricots, sac",
+        "quantity": 200,
+        "unit_price": "38000",
+        "line_total": "7600000"
+      }
+    ],
+    "total": "7600000"
+  },
+  "expected_exceptions": [],
+  "past_invoices": [],
+  "purchase_orders": [
+    {
+      "supplier_name": "Nyungwe Wholesale",
+      "po_number": "PO-217",
+      "currency": "RWF",
+      "line_items": [
+        {
+          "description": "beans, bag",
+          "quantity": 200,
+          "unit_price": "38000",
+          "line_total": "7600000"
+        }
+      ]
+    }
+  ],
+  "deliveries": [
+    {
+      "po_number": "PO-217",
+      "delivery_date": "2026-11-16",
+      "items": [
+        {
+          "description": "beans, bag",
+          "quantity": 200
+        }
+      ]
+    }
+  ]
+}
