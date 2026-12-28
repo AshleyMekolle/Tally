@@ -21,5 +21,27 @@
       "type": "missing_po_reference",
       "amount_at_risk": null
     }
+  ],
+    "purchase_orders": [
+    {
+      "po_number": "PO-104",
+      "supplier_name": "Kigali Fresh Supplies",
+      "currency": "RWF",
+      "line_items": [
+        {
+          "description": "rice, bag",
+          "quantity": 50,
+          "unit_price": "20000",
+          "line_total": "1000000"
+        }
+      ]
+    }
+  ],
+  "deliveries": [
+    {
+      "po_number": "PO-104",
+      "delivery_date": "2026-10-25",
+      "items": [{ "description": "rice, bag", "quantity": 50 }]
+    }
   ]
 }
