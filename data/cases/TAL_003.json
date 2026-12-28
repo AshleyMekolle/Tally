@@ -1,0 +1,21 @@
+{
+  "case_id": "TAL_003",
+  "language": "fr",
+  "invoice": {
+    "supplier_name": "Kigali Fresh Supplies",
+    "invoice_number": "INV-903",
+    "invoice_date": "2026-11-02",
+    "po_number": "PO-104",
+    "currency": "RWF",
+    "line_items": [
+      {
+        "description": "riz, sac",
+        "quantity": 50,
+        "unit_price": "20000",
+        "line_total": "1000000"
+      }
+    ],
+    "total": "1000000"
+  },
+  "expected_exceptions": []
+}
