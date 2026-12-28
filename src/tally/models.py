@@ -1,0 +1,42 @@
+from datetime import date
+from decimal import Decimal
+from enum import StrEnum
+
+from pydantic import BaseModel
+
+
+class ExceptionType(StrEnum):
+    QUANTITY_MISMATCH = "quantity_mismatch"
+    UNIT_PRICE_MISMATCH = "unit_price_mismatch"
+    TOTAL_CALCULATION_MISMATCH = "total_calculation_mismatch"
+    DUPLICATE_INVOICE = "duplicate_invoice"
+    MISSING_PO_REFERENCE = "missing_po_reference"
+
+
+class LineItem(BaseModel):
+    description: str
+    quantity: int
+    unit_price: Decimal
+    line_total: Decimal
+
+
+class Invoice(BaseModel):
+    supplier_name: str
+    invoice_number: str
+    invoice_date: date
+    po_number: str | None = None
+    currency: str
+    line_items: list[LineItem]
+    total: Decimal
+
+
+class ExpectedException(BaseModel):
+    type: ExceptionType
+    amount_at_risk: Decimal | None = None
+
+
+class Case(BaseModel):
+    case_id: str
+    language: str
+    invoice: Invoice
+    expected_exceptions: list[ExpectedException]
