@@ -1,4 +1,7 @@
-from tally.models import ExceptionType, ExpectedException, Invoice
+from decimal import Decimal
+
+from tally.models import ExceptionType, ExpectedException, Invoice, PurchaseOrder
+from tally.products import standard_name
 
 
 def check_total(invoice: Invoice) -> ExpectedException | None:
@@ -35,3 +38,24 @@ def check_duplicate(
             )
 
     return None
+
+
+def check_unit_price(invoice: Invoice, po: PurchaseOrder) -> ExpectedException | None:
+    """Return an exception if we are charged more per unit than the PO says."""
+    agreed_prices = {
+        standard_name(item.description): item.unit_price for item in po.line_items
+    }
+    overcharge = Decimal("0")
+
+    for item in invoice.line_items:
+        agreed = agreed_prices.get(standard_name(item.description))
+        if agreed is not None and item.unit_price > agreed:
+            extra = (item.unit_price - agreed) * item.quantity
+
+            overcharge = overcharge + extra
+
+    if overcharge == 0:
+        return None
+    return ExpectedException(
+        ExceptionType.UNIT_PRICE_MISMATCH, amount_at_risk=overcharge
+    )

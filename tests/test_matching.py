@@ -1,8 +1,14 @@
 from decimal import Decimal
 from pathlib import Path
 
-from tally.matching import check_total, check_missing_po, check_duplicate
 from tally.models import Case
+
+from tally.matching import (
+    check_duplicate,
+    check_missing_po,
+    check_total,
+    check_unit_price,
+)
 
 CASES_DIR = Path(__file__).parent.parent / "data" / "cases"
 
@@ -48,3 +54,15 @@ def test_same_number_from_another_supplier_is_fine():
     case = load_case("TAL_005")
     case.past_invoices[0].supplier_name = "Another Supplier"
     assert check_duplicate(case.invoice, case.past_invoices) is None
+
+
+def test_wrong_price_is_caught():
+    case = load_case("TAL_001")
+    result = check_unit_price(case.invoice, case.purchase_orders[0])
+    assert result.type == "unit_price_mismatch"
+    assert result.amount_at_risk == Decimal("100000")
+
+
+def test_correct_french_prices_are_fine():
+    case = load_case("TAL_007")
+    assert check_unit_price(case.invoice, case.purchase_orders[0]) is None
