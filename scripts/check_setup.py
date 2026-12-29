@@ -10,6 +10,6 @@ for name in (
     "LANGSMITH_TRACING",
     "LANGSMITH_ENDPOINT",
     "LANGSMITH_AGENT_ID",
-    "LANGSMITH_AGENT_ENVIRONMENT"
+    "LANGSMITH_AGENT_ENVIRONMENT",
 ):
     print(f"{name}: {'set' if os.getenv(name) else 'MISSING'}")
