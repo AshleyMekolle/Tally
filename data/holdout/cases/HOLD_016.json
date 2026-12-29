@@ -1,6 +1,7 @@
 {
   "case_id": "HOLD_016",
   "language": "en",
+  "layout": "table",
   "invoice": {
     "supplier_name": "Nyungwe Wholesale",
     "invoice_number": "INV-2016",

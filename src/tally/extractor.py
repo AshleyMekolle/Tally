@@ -9,6 +9,7 @@ Rules:
 - Write amounts as plain numbers. "1 000 000 RWF" and "1,000,000 RWF" both mean 1000000.
 - If the numbers do not add up, copy them exactly as printed. Never correct or recalculate them.
 - If the PO number is not on the invoice, set po_number to null. Never guess or invent one.
+- Dates are written day first. "05/11/2026" means 5 November 2026.
 """
 
 

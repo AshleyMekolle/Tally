@@ -1,6 +1,7 @@
 {
   "case_id": "HOLD_014",
   "language": "en",
+  "layout": "letter",
   "invoice": {
     "supplier_name": "Huye Traders",
     "invoice_number": "INV-2014",

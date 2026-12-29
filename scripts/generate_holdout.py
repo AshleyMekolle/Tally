@@ -4,7 +4,7 @@ from datetime import date, timedelta
 from decimal import Decimal
 from pathlib import Path
 
-from generate_pdfs import build_pdf
+from generate_pdfs import build_letter_pdf, build_pdf
 
 from tally.models import Case, DeliveredItem, Delivery, Invoice, LineItem, PurchaseOrder
 from tally.synthetic import (
@@ -101,10 +101,12 @@ def main() -> None:
     for number, problem in enumerate(PROBLEMS, start=1):
         language = "en" if number % 2 == 0 else "fr"
         case = apply_problem(make_clean_case(number, language, rng), problem)
+        case.layout = "letter" if number % 4 in (1, 2) else "table"
 
         json_path = cases_dir / f"{case.case_id}.json"
         json_path.write_text(case.model_dump_json(indent=2), encoding="utf-8")
-        build_pdf(case.invoice, case.language, pdf_dir / f"{case.case_id}.pdf")
+        build = build_letter_pdf if case.layout == "letter" else build_pdf
+        build(case.invoice, case.language, pdf_dir / f"{case.case_id}.pdf")
 
         found = case.expected_exceptions
         counts[found[0].type.value if found else "clean"] += 1

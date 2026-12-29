@@ -1,6 +1,7 @@
 {
   "case_id": "HOLD_013",
   "language": "fr",
+  "layout": "letter",
   "invoice": {
     "supplier_name": "Akagera Supplies",
     "invoice_number": "INV-2013",

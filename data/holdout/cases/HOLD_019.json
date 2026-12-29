@@ -1,6 +1,7 @@
 {
   "case_id": "HOLD_019",
   "language": "fr",
+  "layout": "table",
   "invoice": {
     "supplier_name": "Rubavu Foods",
     "invoice_number": "INV-2019",
