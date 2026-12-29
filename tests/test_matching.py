@@ -7,6 +7,7 @@ from tally.matching import (
     check_duplicate,
     check_missing_po,
     check_total,
+    check_quantity,
     check_unit_price,
 )
 
@@ -66,3 +67,15 @@ def test_wrong_price_is_caught():
 def test_correct_french_prices_are_fine():
     case = load_case("TAL_007")
     assert check_unit_price(case.invoice, case.purchase_orders[0]) is None
+
+
+def test_missing_delivery_is_caught():
+    case = load_case("TAL_006")
+    result = check_quantity(case.invoice, case.deliveries)
+    assert result.type == "quantity_mismatch"
+    assert result.amount_at_risk == Decimal("100000")
+
+
+def test_full_delivery_is_fine():
+    case = load_case("TAL_007")
+    assert check_quantity(case.invoice, case.deliveries) is None

@@ -1,6 +1,12 @@
 from decimal import Decimal
 
-from tally.models import ExceptionType, ExpectedException, Invoice, PurchaseOrder
+from tally.models import (
+    ExceptionType,
+    ExpectedException,
+    Invoice,
+    PurchaseOrder,
+    Delivery,
+)
 from tally.products import standard_name
 
 
@@ -58,4 +64,32 @@ def check_unit_price(invoice: Invoice, po: PurchaseOrder) -> ExpectedException |
         return None
     return ExpectedException(
         type=ExceptionType.UNIT_PRICE_MISMATCH, amount_at_risk=overcharge
+    )
+
+
+def check_quantity(
+    invoice: Invoice, deliveries: list[Delivery]
+) -> ExpectedException | None:
+    """Return an exception if we are charged for more than was delivered."""
+    delivered = {}
+    for delivery in deliveries:
+        if delivery.po_number == invoice.po_number:
+            for item in delivery.items:
+                name = standard_name(item.description)
+                delivered[name] = delivered.get(name, 0) + item.quantity
+
+    undelivered_cost = Decimal("0")
+
+    for item in invoice.line_items:
+        received = delivered.get(standard_name(item.description), 0)
+        if item.quantity > received:
+            missing = (item.quantity - received) * item.unit_price
+            undelivered_cost = undelivered_cost + missing
+
+    if undelivered_cost == 0:
+        return None
+
+    return ExpectedException(
+        type=ExceptionType.QUANTITY_MISMATCH,
+        amount_at_risk=undelivered_cost,
     )
