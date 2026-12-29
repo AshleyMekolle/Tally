@@ -18,13 +18,18 @@ correct = 0
 for path in CASE_FILES:
     case = Case.model_validate_json(path.read_text(encoding="utf-8"))
     text = read_pdf_text(DATA_DIR / "pdfs" / f"{case.case_id}.pdf")
-    actual = extract_invoice(text)
+
+    try:
+        actual = extract_invoice(text)
+    except Exception as error:
+        print(f"{case.case_id}: FAILED ({type(error).__name__})")
+        continue
+
     differences = find_differences(case.invoice, actual)
 
     if differences == []:
         correct = correct + 1
         print(f"{case.case_id}: OK")
-
     else:
         print(f"{case.case_id}: {differences}")
 
