@@ -15,7 +15,9 @@ Rules:
 def extract_invoice(text: str) -> Invoice:
     """Ask the LLM to turn invoice text into an Invoice."""
     model = ChatGroq(model="openai/gpt-oss-20b", temperature=0)
-    structured_model = model.with_structured_output(Invoice, method="json_schema")
+    structured_model = model.with_structured_output(
+        Invoice, method="json_schema", strict=True
+    )
 
     return structured_model.invoke(
         [

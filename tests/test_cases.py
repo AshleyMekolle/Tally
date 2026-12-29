@@ -15,6 +15,7 @@ EXPECTED = {
     "TAL_004": [("missing_po_reference", None)],
     "TAL_005": [("duplicate_invoice", Decimal("1000000"))],
     "TAL_006": [("quantity_mismatch", Decimal("100000"))],
+    "TAL_007": [],
 }
 
 

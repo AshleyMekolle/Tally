@@ -1,0 +1,42 @@
+{
+  "case_id": "TAL_007",
+  "language": "fr",
+  "layout": "letter",
+  "invoice": {
+    "supplier_name": "Épicerie du Lac",
+    "invoice_number": "F-3307",
+    "invoice_date": "2026-11-12",
+    "po_number": "PO-107",
+    "currency": "RWF",
+    "line_items": [
+      { "description": "riz, sac", "quantity": 10, "unit_price": "20000", "line_total": "200000" },
+      { "description": "farine de maïs, sac", "quantity": 20, "unit_price": "10000", "line_total": "200000" },
+      { "description": "thé, boîte", "quantity": 15, "unit_price": "4500", "line_total": "67500" }
+    ],
+    "total": "467500"
+  },
+  "expected_exceptions": [],
+  "purchase_orders": [
+    {
+      "po_number": "PO-107",
+      "supplier_name": "Épicerie du Lac",
+      "currency": "RWF",
+      "line_items": [
+        { "description": "rice, bag", "quantity": 10, "unit_price": "20000", "line_total": "200000" },
+        { "description": "maize flour, bag", "quantity": 20, "unit_price": "10000", "line_total": "200000" },
+        { "description": "tea, box", "quantity": 15, "unit_price": "4500", "line_total": "67500" }
+      ]
+    }
+  ],
+  "deliveries": [
+    {
+      "po_number": "PO-107",
+      "delivery_date": "2026-11-10",
+      "items": [
+        { "description": "rice, bag", "quantity": 10 },
+        { "description": "maize flour, bag", "quantity": 20 },
+        { "description": "tea, box", "quantity": 15 }
+      ]
+    }
+  ]
+}

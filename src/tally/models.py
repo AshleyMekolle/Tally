@@ -2,7 +2,7 @@ from datetime import date
 from decimal import Decimal
 from enum import StrEnum
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
 class ExceptionType(StrEnum):
@@ -14,6 +14,8 @@ class ExceptionType(StrEnum):
 
 
 class LineItem(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     description: str
     quantity: int
     unit_price: Decimal
@@ -21,10 +23,12 @@ class LineItem(BaseModel):
 
 
 class Invoice(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     supplier_name: str
     invoice_number: str
     invoice_date: date
-    po_number: str | None = None
+    po_number: str | None
     currency: str
     line_items: list[LineItem]
     total: Decimal
@@ -56,6 +60,7 @@ class Delivery(BaseModel):
 class Case(BaseModel):
     case_id: str
     language: str
+    layout: str = "table"
     invoice: Invoice
     expected_exceptions: list[ExpectedException]
     past_invoices: list[Invoice] = []

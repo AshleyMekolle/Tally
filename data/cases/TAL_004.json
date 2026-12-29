@@ -5,6 +5,7 @@
     "supplier_name": "Kigali Fresh Supplies",
     "invoice_number": "INV-904",
     "invoice_date": "2026-11-02",
+    "po_number": null,
     "currency": "RWF",
     "line_items": [
       {

@@ -28,6 +28,51 @@ LABELS = {
     },
 }
 
+LETTER_LABELS = {
+    "en": {
+        "number": "Bill no.",
+        "date": "Issued on",
+        "po": "Your order",
+        "total": "Amount due",
+    },
+    "fr": {
+        "number": "Facture n°",
+        "date": "Émise le",
+        "po": "Votre commande",
+        "total": "Net à payer",
+    },
+}
+
+
+def build_letter_pdf(invoice: Invoice, language: str, output_path: Path) -> None:
+    labels = LETTER_LABELS[language]
+    currency = invoice.currency
+
+    pdf = FPDF()
+    pdf.add_page()
+    pdf.set_font("Helvetica", size=11)
+
+    write_line(pdf, f"{labels['date']} {invoice.invoice_date:%d/%m/%Y}")
+    write_line(pdf, f"{labels['number']} {invoice.invoice_number}")
+    if invoice.po_number:
+        write_line(pdf, f"{labels['po']} {invoice.po_number}")
+    pdf.ln(6)
+
+    for item in invoice.line_items:
+        price = format_money(item.unit_price, currency, language)
+        line_total = format_money(item.line_total, currency, language)
+        write_line(
+            pdf, f"{item.quantity} x {item.description} @ {price} = {line_total}"
+        )
+
+    pdf.ln(6)
+    write_line(
+        pdf, f"{labels['total']} {format_money(invoice.total, currency, language)}"
+    )
+    write_line(pdf, invoice.supplier_name)
+
+    pdf.output(str(output_path))
+
 
 def write_line(pdf: FPDF, text: str) -> None:
     pdf.cell(0, 8, text, new_x="LMARGIN", new_y="NEXT")
@@ -74,7 +119,8 @@ def main() -> None:
     for path in sorted(CASES_DIR.glob("*.json")):
         case = Case.model_validate_json(path.read_text(encoding="utf-8"))
         output_path = PDF_DIR / f"{case.case_id}.pdf"
-        build_pdf(case.invoice, case.language, output_path)
+        build = build_letter_pdf if case.layout == "letter" else build_pdf
+        build(case.invoice, case.language, output_path)
         print(f"Created {output_path.name}")
 
 
