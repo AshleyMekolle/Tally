@@ -1,7 +1,7 @@
 from decimal import Decimal
 from pathlib import Path
 
-from tally.matching import check_total
+from tally.matching import check_total, check_missing_po
 from tally.models import Case
 
 CASES_DIR = Path(__file__).parent.parent / "data" / "cases"
@@ -20,3 +20,13 @@ def test_wrong_total_is_caught():
 
 def test_correct_total_is_fine():
     assert check_total(load_case("TAL_003").invoice) is None
+
+
+def test_missing_po_is_caught():
+    result = check_missing_po(load_case("TAL_004").invoice)
+    assert result.type == "missing_po_reference"
+    assert result.amount_at_risk is None
+
+
+def test_present_po_is_fine():
+    assert check_missing_po(load_case("TAL_003").invoice) is None
