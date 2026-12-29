@@ -1,11 +1,11 @@
 from decimal import Decimal
 
 from tally.models import (
+    Delivery,
     ExceptionType,
     ExpectedException,
     Invoice,
     PurchaseOrder,
-    Delivery,
 )
 from tally.products import standard_name
 
@@ -16,6 +16,7 @@ def check_total(invoice: Invoice) -> ExpectedException | None:
 
     if invoice.total == correct_total:
         return None
+
     return ExpectedException(
         type=ExceptionType.TOTAL_CALCULATION_MISMATCH,
         amount_at_risk=invoice.total - correct_total,
@@ -24,9 +25,9 @@ def check_total(invoice: Invoice) -> ExpectedException | None:
 
 def check_missing_po(invoice: Invoice) -> ExpectedException | None:
     """Return an exception if the invoice has no PO number, or None if it has one."""
-
     if invoice.po_number is not None:
         return None
+
     return ExpectedException(type=ExceptionType.MISSING_PO_REFERENCE)
 
 
@@ -40,7 +41,8 @@ def check_duplicate(
 
         if same_supplier and same_number:
             return ExpectedException(
-                type=ExceptionType.DUPLICATE_INVOICE, amount_at_risk=invoice.total
+                type=ExceptionType.DUPLICATE_INVOICE,
+                amount_at_risk=invoice.total,
             )
 
     return None
@@ -57,13 +59,14 @@ def check_unit_price(invoice: Invoice, po: PurchaseOrder) -> ExpectedException |
         agreed = agreed_prices.get(standard_name(item.description))
         if agreed is not None and item.unit_price > agreed:
             extra = (item.unit_price - agreed) * item.quantity
-
             overcharge = overcharge + extra
 
     if overcharge == 0:
         return None
+
     return ExpectedException(
-        type=ExceptionType.UNIT_PRICE_MISMATCH, amount_at_risk=overcharge
+        type=ExceptionType.UNIT_PRICE_MISMATCH,
+        amount_at_risk=overcharge,
     )
 
 
@@ -93,3 +96,24 @@ def check_quantity(
         type=ExceptionType.QUANTITY_MISMATCH,
         amount_at_risk=undelivered_cost,
     )
+
+
+def find_exceptions(
+    invoice: Invoice,
+    purchase_orders: list[PurchaseOrder],
+    deliveries: list[Delivery],
+    past_invoices: list[Invoice],
+) -> list[ExpectedException]:
+    """Run every check and return the problems found."""
+    results = [
+        check_total(invoice),
+        check_missing_po(invoice),
+        check_duplicate(invoice, past_invoices),
+    ]
+
+    for po in purchase_orders:
+        if po.po_number == invoice.po_number:
+            results.append(check_unit_price(invoice, po))
+            results.append(check_quantity(invoice, deliveries))
+
+    return [result for result in results if result is not None]

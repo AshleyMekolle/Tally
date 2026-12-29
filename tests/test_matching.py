@@ -1,15 +1,17 @@
 from decimal import Decimal
 from pathlib import Path
 
-from tally.models import Case
+import pytest
 
 from tally.matching import (
     check_duplicate,
     check_missing_po,
-    check_total,
     check_quantity,
+    check_total,
     check_unit_price,
+    find_exceptions,
 )
+from tally.models import Case
 
 CASES_DIR = Path(__file__).parent.parent / "data" / "cases"
 
@@ -79,3 +81,12 @@ def test_missing_delivery_is_caught():
 def test_full_delivery_is_fine():
     case = load_case("TAL_007")
     assert check_quantity(case.invoice, case.deliveries) is None
+
+
+@pytest.mark.parametrize("number", range(1, 8))
+def test_all_known_cases(number):
+    case = load_case(f"TAL_{number:03}")
+    found = find_exceptions(
+        case.invoice, case.purchase_orders, case.deliveries, case.past_invoices
+    )
+    assert found == case.expected_exceptions
