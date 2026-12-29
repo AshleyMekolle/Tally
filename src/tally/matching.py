@@ -19,3 +19,19 @@ def check_missing_po(invoice: Invoice) -> ExpectedException | None:
     if invoice.po_number is not None:
         return None
     return ExpectedException(type=ExceptionType.MISSING_PO_REFERENCE)
+
+
+def check_duplicate(
+    invoice: Invoice, past_invoices: list[Invoice]
+) -> ExpectedException | None:
+    """Return an exception if this invoice was already received."""
+    for past in past_invoices:
+        same_supplier = past.supplier_name == invoice.supplier_name
+        same_number = past.invoice_number == invoice.invoice_number
+
+        if same_supplier and same_number:
+            return ExpectedException(
+                type=ExceptionType.DUPLICATE_INVOICE, amount_at_risk=invoice.total
+            )
+
+    return None
