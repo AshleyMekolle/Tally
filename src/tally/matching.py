@@ -57,5 +57,5 @@ def check_unit_price(invoice: Invoice, po: PurchaseOrder) -> ExpectedException |
     if overcharge == 0:
         return None
     return ExpectedException(
-        ExceptionType.UNIT_PRICE_MISMATCH, amount_at_risk=overcharge
+        type=ExceptionType.UNIT_PRICE_MISMATCH, amount_at_risk=overcharge
     )
