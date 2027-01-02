@@ -1,4 +1,4 @@
-from tally.models import Invoice
+from tally.models import Invoice, ExpectedException
 
 
 def find_differences(expected: Invoice, actual: Invoice) -> list[str]:
@@ -12,3 +12,9 @@ def find_differences(expected: Invoice, actual: Invoice) -> list[str]:
             differences.append(field)
 
     return differences
+
+def same_problems(
+    found: list[ExpectedException], expected: list[ExpectedException]
+) -> bool:
+    """Return True if the problem types and amounts match, in any order."""
+    return sorted(found, key=lambda p: p.type) == sorted(expected, key=lambda p: p.type)
