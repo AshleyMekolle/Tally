@@ -1,0 +1,470 @@
+:root {
+  --paper: #e6ddcb;
+  --ink: #141414;
+  --purple: #a57fcb; /* Large shapes and accents only, never small text. */
+  --tan: #cdb8a5;
+  --heading: "Anton", Impact, sans-serif;
+  --label: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --body: "IBM Plex Sans", Arial, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font: 1rem/1.5 var(--body);
+}
+
+.page {
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: 2rem clamp(1rem, 4vw, 3.5rem) 6rem;
+}
+
+/* ---------- Text ---------- */
+
+h1,
+h2 {
+  font-family: var(--heading);
+  font-weight: 400;
+  text-transform: uppercase;
+  line-height: 1.05;
+}
+
+h1 {
+  font-size: clamp(3rem, 8vw, 6rem);
+  overflow-wrap: anywhere;
+}
+
+h2 {
+  font-size: 1.5rem;
+}
+
+h3,
+.label {
+  font: 600 1rem/1.3 var(--label);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.amount {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* ---------- Keyboard focus ---------- */
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* ---------- Buttons ---------- */
+
+.button,
+.filter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.1rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  font: 600 1.05rem/1.1 var(--label);
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.button:hover:not(:disabled),
+.filter:hover,
+.button-dark,
+.filter[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.button-purple {
+  background: var(--purple);
+}
+
+.button-dark:hover:not(:disabled) {
+  background: #3a3a3a;
+}
+
+.button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* ---------- Shared pieces ---------- */
+
+.card {
+  padding: 1.25rem;
+  border-radius: 8px;
+  background: var(--tan);
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font: 600 1.1rem/1.1 var(--label);
+}
+
+.status svg {
+  flex: none;
+  width: 2.5rem;
+  padding: 0.6rem;
+  border-radius: 50%;
+  background: var(--ink);
+  fill: none;
+  stroke: var(--paper);
+  stroke-width: 2.5;
+}
+
+.status-waiting svg {
+  background: var(--purple);
+  stroke: var(--ink);
+}
+
+.star {
+  width: 1.2rem;
+  fill: var(--ink);
+}
+
+.problems,
+.warnings,
+.invoices {
+  padding: 0;
+  list-style: none;
+}
+
+.problems li,
+.row-labels,
+.printed-total {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.problems .amount,
+.printed-total .amount {
+  font-weight: 600;
+}
+
+.error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 1rem 0;
+  padding: 1rem 1.25rem;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+}
+
+/* ---------- Inbox ---------- */
+
+.hero {
+  position: relative;
+  display: grid;
+  align-content: space-between;
+  min-height: clamp(22rem, 42vw, 32rem);
+  margin-bottom: 2.5rem;
+  overflow: hidden;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.line {
+  width: 3.5rem;
+  border-top: 1.5px solid var(--ink);
+}
+
+.hero h1 {
+  position: relative;
+  z-index: 1;
+  font-size: clamp(4.5rem, 15vw, 12rem);
+  line-height: 1;
+}
+
+.waiting {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  justify-items: end;
+}
+
+.huge {
+  color: var(--purple);
+  font: 400 clamp(15rem, 36vw, 28rem) / 1 var(--heading);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.hint {
+  margin: 1rem 0;
+}
+
+.empty {
+  padding: 3rem 0;
+}
+
+.invoices {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.invoice-row {
+  display: grid;
+  grid-template-columns: 10.5rem 1fr 1.7fr 8.5rem 9rem;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.invoice-row .label {
+  font-size: 0.9rem;
+  letter-spacing: 0.08em;
+}
+
+.row-total {
+  text-align: right;
+}
+
+.invoice-row .actions {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+/* ---------- Review ---------- */
+
+.back {
+  display: inline-block;
+  padding: 0.5rem 0;
+  color: var(--ink);
+}
+
+.review-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem 3rem;
+  margin: 2rem 0 1.5rem;
+}
+
+.review-total {
+  display: grid;
+  justify-items: end;
+}
+
+.review-total .amount {
+  font-size: 1.75rem;
+  font-weight: 600;
+}
+
+.status-area {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  margin-bottom: 2rem;
+  padding: 1rem 0;
+  border-block: 1.5px solid var(--ink);
+}
+
+.review-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 2.5rem;
+}
+
+.pdf {
+  position: sticky;
+  top: 1rem;
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+}
+
+.pdf iframe {
+  width: 100%;
+  height: calc(100vh - 7rem);
+  border: 1.5px solid var(--ink);
+  border-radius: 8px;
+  background: white;
+}
+
+.review-side {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.card > h2,
+.decision h2 {
+  margin-bottom: 0.75rem;
+}
+
+.ai {
+  padding-left: 1.25rem;
+  border-left: 8px solid var(--purple);
+}
+
+.facts h3 {
+  margin-top: 1.5rem;
+  padding-top: 0.75rem;
+  border-top: 1.5px solid var(--ink);
+}
+
+table {
+  width: 100%;
+  margin: 0.5rem 0;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Hidden on screen, but screen readers still read it. */
+caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+th {
+  font: 600 0.95rem/1.2 var(--label);
+  letter-spacing: 0.06em;
+}
+
+th,
+td {
+  padding: 0.4rem 0 0.4rem 0.75rem;
+  text-align: right;
+}
+
+th:first-child,
+td:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+.decision {
+  padding-top: 1.5rem;
+  border-top: 1.5px solid var(--ink);
+}
+
+.email-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.not-sent {
+  align-self: start;
+  padding: 0.3rem 0.7rem;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--paper);
+  font: 600 1rem/1.2 var(--label);
+}
+
+.email {
+  margin: 1rem 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+dialog {
+  width: min(28rem, calc(100vw - 2rem));
+  margin: auto;
+  padding: 1.75rem;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+dialog::backdrop {
+  background: rgb(20 20 20 / 60%);
+}
+
+dialog p {
+  margin: 1rem 0 1.5rem;
+}
+
+/* ---------- Tablets and phones ---------- */
+
+@media (max-width: 68rem) {
+  .invoice-row {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+
+  .invoice-row > :nth-child(3) {
+    grid-column: 1 / -1;
+  }
+
+  .invoice-row .actions {
+    flex-direction: row;
+    grid-column: 1 / -1;
+  }
+
+  .row-total {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: space-between;
+  }
+}
+
+@media (max-width: 52rem) {
+  /* Leave room for the caption under the heading. */
+  .hero h1 {
+    margin-bottom: 2.5rem;
+  }
+
+  .review-total {
+    justify-items: start;
+  }
+
+  .review-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Many phones can't show a PDF inside a page, so they only get the link. */
+  .pdf {
+    position: static;
+  }
+
+  .pdf iframe {
+    display: none;
+  }
+}
