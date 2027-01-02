@@ -16,6 +16,7 @@ from tally.investigation import (
     describe_deliveries,
     describe_past_invoices,
     build_tools,
+    describe_purchase_order,
     )
 
 from tally.models import Case
@@ -126,9 +127,22 @@ def test_describe_past_invoices_says_when_nothing_found():
 
 def test_delivery_tool_returns_quantity():
     case = load_case("TAL_006")
-    tools = build_tools(case.deliveries, case.past_invoices)
+    tools = build_tools(case.deliveries, case.past_invoices, case.purchase_orders)
     text = tools[0].invoke({"po_number": case.invoice.po_number})
     assert "90" in text
+
+def test_describe_purchase_order_shows_agreed_price():
+    case = load_case("TAL_006")
+    text = describe_purchase_order(case.invoice.po_number, case.purchase_orders)
+    assert str(case.purchase_orders[0].line_items[0].unit_price) in text
+
+def test_describe_purchase_order_ignores_other_pos():
+    case = load_case("TAL_006")
+    text = describe_purchase_order("PO-999", case.purchase_orders)
+    assert "No purchase order found" in text
+
+def test_describe_purchase_order_says_when_nothing_found():
+    assert "No purchase order found" in describe_purchase_order("PO-999", [])
 
 @pytest.mark.parametrize("number", range(1, 8))
 def test_all_known_cases(number):

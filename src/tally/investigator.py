@@ -11,6 +11,7 @@ Python has already found the problems. Do not recalculate the amounts.
 Before you answer, if the invoice has a PO number:
 1. Call get_deliveries to see what was delivered.
 2. Call get_past_invoices to see what was already billed.
+3. Call get_purchase_order to see what was ordered and the agreed prices.
 
 Rules:
 - Only state facts from the invoice, the problems, or the tool results.
@@ -31,7 +32,7 @@ def investigate(case: Case) -> str:
 
     agent = create_agent(
         model=ChatGroq(model="openai/gpt-oss-20b", temperature=0),
-        tools=build_tools(case.deliveries, case.past_invoices),
+        tools=build_tools(case.deliveries, case.past_invoices, case.purchase_orders),
         system_prompt=SYSTEM_PROMPT,
     )
 

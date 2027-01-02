@@ -1,6 +1,10 @@
 from langchain.tools import tool
 
-from tally.models import Delivery, Invoice
+from tally.models import (
+    Delivery, 
+    Invoice,
+    PurchaseOrder
+                          )
 
 
 def describe_deliveries(po_number: str, deliveries: list[Delivery]) -> str:
@@ -31,7 +35,29 @@ def describe_past_invoices(po_number: str, past_invoices: list[Invoice]) -> str:
 
     return "\n".join(lines)
 
-def build_tools(deliveries: list[Delivery], past_invoices: list[Invoice]) -> list:
+
+def describe_purchase_order(
+    po_number: str, purchase_orders: list[PurchaseOrder]
+) -> str:
+    """Return a short text listing what was ordered and the agreed prices."""
+    lines = []
+    for po in purchase_orders:
+        if po.po_number == po_number:
+            for item in po.line_items:
+                lines.append(
+                    f"{item.quantity} x {item.description} at {item.unit_price} each"
+                )
+
+    if not lines:
+        return f"No purchase order found for {po_number}."
+
+    return "\n".join(lines)
+
+def build_tools(
+    deliveries: list[Delivery],
+    past_invoices: list[Invoice],
+    purchase_orders: list[PurchaseOrder],
+) -> list:
     """Create the tools the investigator can use for one case."""
 
     @tool
@@ -44,4 +70,9 @@ def build_tools(deliveries: list[Delivery], past_invoices: list[Invoice]) -> lis
         """Look up what was already billed for a purchase order number."""
         return describe_past_invoices(po_number, past_invoices)
 
-    return [get_deliveries, get_past_invoices]
+    @tool
+    def get_purchase_order(po_number: str) -> str:
+        """Look up what was ordered and the agreed unit prices."""
+        return describe_purchase_order(po_number, purchase_orders)
+
+    return [get_deliveries, get_past_invoices, get_purchase_order]
