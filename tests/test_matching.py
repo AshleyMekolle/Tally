@@ -11,6 +11,9 @@ from tally.matching import (
     check_unit_price,
     find_exceptions,
 )
+
+from tally.investigation import describe_deliveries
+
 from tally.models import Case
 
 CASES_DIR = Path(__file__).parent.parent / "data" / "cases"
@@ -99,6 +102,14 @@ def test_billing_more_than_delivered_over_time_is_caught():
     assert found[0].type.value == "quantity_mismatch"
     assert found[0].amount_at_risk == case.invoice.total
 
+def test_describe_deliveries_shows_quantity():
+    case = load_case("TAL_006")
+    text = describe_deliveries(case.invoice.po_number, case.deliveries)
+    assert "90" in text
+
+
+def test_describe_deliveries_says_when_nothing_found():
+    assert "No deliveries found" in describe_deliveries("PO-999", [])
 
 @pytest.mark.parametrize("number", range(1, 8))
 def test_all_known_cases(number):
