@@ -113,7 +113,8 @@ export function Inbox() {
             ))}
           </div>
 
-          <p className="hint">Each check uses some of your AI limit.</p>
+          <p className="hint">Checks use AI, so there is a daily limit. Only this browser can see your
+            progress.</p>
 
           {visible.length === 0 && (
             <p className="empty">

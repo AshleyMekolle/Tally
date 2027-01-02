@@ -3,6 +3,8 @@
 import json
 import logging
 import os
+import re
+import secrets
 from contextlib import asynccontextmanager, contextmanager
 from enum import StrEnum
 from pathlib import Path
@@ -20,11 +22,15 @@ from psycopg_pool import ConnectionPool
 from pydantic import BaseModel, ConfigDict
 
 from tally.models import Delivery, ExpectedException, Invoice, PurchaseOrder
+from tally.usage import LimitReached, create_usage_table, take_check
 from tally.workflow import build_graph
 
 ROOT = Path(__file__).resolve().parents[2]
 CASES_DIR = ROOT / "data" / "cases"
 PDFS_DIR = ROOT / "data" / "pdfs"
+
+VISITOR_COOKIE = "tally_visitor"
+THIRTY_DAYS = 60 * 60 * 24 * 30
 
 logger = logging.getLogger("uvicorn.error")
 
@@ -88,6 +94,8 @@ async def lifespan(app: FastAPI):
         os.environ["DATABASE_URL"],
         min_size=1,
         max_size=5,
+        # Hosted databases close quiet connections, so test each one before use.
+        check=ConnectionPool.check_connection,
         # PostgresSaver needs autocommit (so setup() really saves its tables)
         # and dict_row (because it reads columns by name).
         kwargs={"autocommit": True, "row_factory": dict_row, "prepare_threshold": 0},
@@ -95,11 +103,37 @@ async def lifespan(app: FastAPI):
         pool.wait(timeout=10)
         checkpointer = PostgresSaver(pool)
         checkpointer.setup()
+        create_usage_table(pool)
+        app.state.pool = pool
         app.state.graph = build_graph(checkpointer)
         yield
 
 
 app = FastAPI(title="Tally", lifespan=lifespan)
+
+
+@app.middleware("http")
+async def remember_visitor(request: Request, call_next):
+    """Give each browser a secret random ID, so it only sees its own progress."""
+    visitor_id = request.cookies.get(VISITOR_COOKIE, "")
+    is_new = not re.fullmatch(r"[0-9a-f]{32}", visitor_id)
+    if is_new:
+        visitor_id = secrets.token_hex(16)
+    request.state.visitor_id = visitor_id
+
+    response = await call_next(request)
+    # Answers are personal, so nothing between us and the browser may store them.
+    response.headers["Cache-Control"] = "private, no-store"
+    if is_new:
+        response.set_cookie(
+            VISITOR_COOKIE,
+            visitor_id,
+            max_age=THIRTY_DAYS,
+            httponly=True,  # JavaScript can't read it.
+            samesite="lax",  # Other websites can't use it to send a decision.
+            secure="RENDER" in os.environ,  # HTTPS only when hosted on Render.
+        )
+    return response
 
 
 @app.exception_handler(psycopg.Error)
@@ -114,23 +148,23 @@ def database_error(request: Request, error: psycopg.Error) -> JSONResponse:
 
 # ---------- Helpers ----------
 
-# Cases being worked on right now. This lives in memory, so run one server process.
+# Threads being worked on right now. This lives in memory, so run one server process.
 running: set[str] = set()
 running_lock = Lock()
 
 
 @contextmanager
-def claim(case_id: str):
-    """Let only one request at a time work on a case."""
+def claim(thread_id: str):
+    """Let only one request at a time work on a visitor's case."""
     with running_lock:
-        if case_id in running:
+        if thread_id in running:
             raise HTTPException(409, "Tally is already working on this invoice.")
-        running.add(case_id)
+        running.add(thread_id)
     try:
         yield
     finally:
         with running_lock:
-            running.discard(case_id)
+            running.discard(thread_id)
 
 
 def list_case_ids() -> list[str]:
@@ -151,8 +185,13 @@ def load_case(case_id: str) -> dict:
     return case
 
 
-def get_config(case_id: str) -> dict:
-    return {"configurable": {"thread_id": case_id}}
+def get_thread_id(request: Request, case_id: str) -> str:
+    """Name the saved state after the visitor and the case, to keep them apart."""
+    return f"{request.state.visitor_id}_{case_id}"
+
+
+def get_snapshot(thread_id: str):
+    return app.state.graph.get_state({"configurable": {"thread_id": thread_id}})
 
 
 def get_saved_status(snapshot) -> Status:
@@ -170,10 +209,10 @@ def get_saved_status(snapshot) -> Status:
     return Status.CLEAN
 
 
-def read_detail(case_id: str) -> InvoiceDetail:
+def read_detail(thread_id: str, case_id: str) -> InvoiceDetail:
     """Build the full answer for one invoice from its saved state."""
-    is_running = case_id in running
-    snapshot = app.state.graph.get_state(get_config(case_id))
+    is_running = thread_id in running
+    snapshot = get_snapshot(thread_id)
     values = snapshot.values
     case = values.get("case") or load_case(case_id)
 
@@ -192,14 +231,15 @@ def read_detail(case_id: str) -> InvoiceDetail:
     )
 
 
-def run_graph(case_id: str, graph_input) -> None:
+def run_graph(thread_id: str, graph_input) -> None:
     """Run the workflow and turn any failure into a friendly message."""
     try:
-        app.state.graph.invoke(graph_input, get_config(case_id))
+        config = {"configurable": {"thread_id": thread_id}}
+        app.state.graph.invoke(graph_input, config)
     except psycopg.Error:
         raise  # Handled by database_error above.
     except Exception:
-        logger.exception("The workflow failed for %s", case_id)
+        logger.exception("The workflow failed")
         raise HTTPException(
             502,
             "Tally could not finish this invoice. The AI service may be busy "
@@ -211,10 +251,10 @@ def run_graph(case_id: str, graph_input) -> None:
 
 
 @app.get("/api/invoices")
-def list_invoices() -> list[InvoiceSummary]:
+def list_invoices(request: Request) -> list[InvoiceSummary]:
     summaries = []
     for case_id in list_case_ids():
-        detail = read_detail(case_id)
+        detail = read_detail(get_thread_id(request, case_id), case_id)
         summary = InvoiceSummary(
             case_id=case_id,
             status=detail.status,
@@ -231,9 +271,9 @@ def list_invoices() -> list[InvoiceSummary]:
 
 
 @app.get("/api/invoices/{case_id}")
-def get_invoice(case_id: str) -> InvoiceDetail:
+def get_invoice(request: Request, case_id: str) -> InvoiceDetail:
     check_case_id(case_id)
-    return read_detail(case_id)
+    return read_detail(get_thread_id(request, case_id), case_id)
 
 
 @app.get("/api/invoices/{case_id}/pdf")
@@ -246,11 +286,11 @@ def get_pdf(case_id: str) -> FileResponse:
 
 
 @app.post("/api/invoices/{case_id}/start")
-def start_invoice(case_id: str) -> InvoiceDetail:
+def start_invoice(request: Request, case_id: str) -> InvoiceDetail:
     check_case_id(case_id)
-    with claim(case_id):
-        snapshot = app.state.graph.get_state(get_config(case_id))
-        status = get_saved_status(snapshot)
+    thread_id = get_thread_id(request, case_id)
+    with claim(thread_id):
+        status = get_saved_status(get_snapshot(thread_id))
 
         if status == Status.NOT_STARTED:
             pdf_path = str(PDFS_DIR / f"{case_id}.pdf")
@@ -260,17 +300,26 @@ def start_invoice(case_id: str) -> InvoiceDetail:
         else:
             raise HTTPException(409, f"This invoice was already checked ({status}).")
 
-        run_graph(case_id, graph_input)
-    return read_detail(case_id)
+        try:
+            take_check(app.state.pool, request.state.visitor_id)
+        except LimitReached:
+            raise HTTPException(
+                429, "Today's free checks are used up. Please come back tomorrow."
+            ) from None
+
+        run_graph(thread_id, graph_input)
+    return read_detail(thread_id, case_id)
 
 
 @app.post("/api/invoices/{case_id}/decision")
-def decide_invoice(case_id: str, body: DecisionBody) -> InvoiceDetail:
+def decide_invoice(
+    request: Request, case_id: str, body: DecisionBody
+) -> InvoiceDetail:
     check_case_id(case_id)
-    with claim(case_id):
-        snapshot = app.state.graph.get_state(get_config(case_id))
-        if get_saved_status(snapshot) != Status.WAITING:
+    thread_id = get_thread_id(request, case_id)
+    with claim(thread_id):
+        if get_saved_status(get_snapshot(thread_id)) != Status.WAITING:
             raise HTTPException(409, "This invoice is not waiting for a decision.")
 
-        run_graph(case_id, Command(resume=body.decision))
-    return read_detail(case_id)
+        run_graph(thread_id, Command(resume=body.decision))
+    return read_detail(thread_id, case_id)

@@ -10,6 +10,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 
 from tally.api import app
 from tally.models import Invoice
+from tally.usage import LimitReached
 from tally.workflow import build_graph
 
 SECRET = "gsk_secret_key"
@@ -28,6 +29,8 @@ def client(monkeypatch):
     app.state.graph = build_graph(InMemorySaver())
     monkeypatch.setattr("tally.workflow.investigate", lambda case: "fake answer")
     use_invoice(monkeypatch, "TAL_006")
+    app.state.pool = None
+    monkeypatch.setattr("tally.api.take_check", lambda pool, visitor_id: None)
     return TestClient(app)
 
 
@@ -181,6 +184,7 @@ def test_second_request_is_blocked_while_running(client, monkeypatch):
         return invoice
 
     monkeypatch.setattr("tally.workflow.extract_invoice", slow_extract)
+    client.get("/api/invoices")  # Like the real inbox, get the cookie first.
     assert start(client).json()["status"] == "waiting"
     assert seen == {"status": "running", "start": 409, "decision": 409}
 
@@ -274,3 +278,61 @@ def test_database_failure_is_friendly(client, monkeypatch):
     response = client.get("/api/invoices")
     assert response.status_code == 503
     assert SECRET not in response.text
+
+
+# ---------- Visitors ----------
+
+
+def test_visitors_have_their_own_cases(client):
+    other = TestClient(app)
+    start(client)
+    decide(client, "approve")
+    assert get(client)["status"] == "approved"
+    assert get(other)["status"] == "not_started"
+
+    start(other)
+    assert decide(other, "reject").json()["status"] == "rejected"
+    assert get(client)["status"] == "approved"
+
+
+def test_visitor_cookie_is_private_and_kept(client):
+    response = client.get("/api/invoices")
+    cookie = response.headers["set-cookie"].lower()
+    assert "httponly" in cookie
+    assert "samesite=lax" in cookie
+    assert response.headers["cache-control"] == "private, no-store"
+    assert "set-cookie" not in client.get("/api/invoices").headers
+
+
+def test_invalid_visitor_cookie_is_replaced(client):
+    response = client.get("/api/invoices", headers={"cookie": "tally_visitor=TAL"})
+    assert "tally_visitor=" in response.headers["set-cookie"]
+
+
+# ---------- Daily limit ----------
+
+
+def test_limit_stops_the_check_before_the_ai(client, monkeypatch):
+    def no_checks_left(pool, visitor_id):
+        raise LimitReached
+
+    monkeypatch.setattr("tally.api.take_check", no_checks_left)
+    break_step(monkeypatch, "extract_invoice")  # Calling the AI would give a 502.
+    response = start(client)
+    assert response.status_code == 429
+    assert "come back tomorrow" in response.json()["detail"]
+    assert get(client)["status"] == "not_started"
+
+
+def test_only_real_checks_are_counted(client, monkeypatch):
+    visitors = []
+    monkeypatch.setattr(
+        "tally.api.take_check", lambda pool, visitor_id: visitors.append(visitor_id)
+    )
+    break_step(monkeypatch, "extract_invoice")
+    start(client)  # Counted: it failed, but it may have used Groq.
+    use_invoice(monkeypatch, "TAL_006")
+    start(client)  # Counted: the retry.
+    start(client)  # Not counted: it is already waiting.
+    decide(client, "approve")  # Not counted: a decision uses no AI.
+    assert visitors == [client.cookies["tally_visitor"]] * 2
