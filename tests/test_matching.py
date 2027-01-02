@@ -12,7 +12,10 @@ from tally.matching import (
     find_exceptions,
 )
 
-from tally.investigation import describe_deliveries
+from tally.investigation import (
+    describe_deliveries,
+    describe_past_invoices
+    )
 
 from tally.models import Case
 
@@ -110,6 +113,15 @@ def test_describe_deliveries_shows_quantity():
 
 def test_describe_deliveries_says_when_nothing_found():
     assert "No deliveries found" in describe_deliveries("PO-999", [])
+
+def test_describe_past_invoices_shows_number_and_quantity():
+    invoice = load_case("TAL_005").invoice
+    text = describe_past_invoices(invoice.po_number, [invoice])
+    assert "INV-881: 50" in text
+
+
+def test_describe_past_invoices_says_when_nothing_found():
+    assert "No past invoices found" in describe_past_invoices("PO-999", [])
 
 @pytest.mark.parametrize("number", range(1, 8))
 def test_all_known_cases(number):

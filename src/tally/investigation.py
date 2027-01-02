@@ -1,4 +1,4 @@
-from tally.models import Delivery
+from tally.models import Delivery, Invoice
 
 
 def describe_deliveries(po_number: str, deliveries: list[Delivery]) -> str:
@@ -11,5 +11,20 @@ def describe_deliveries(po_number: str, deliveries: list[Delivery]) -> str:
 
     if not lines:
         return f"No deliveries found for {po_number}."
+
+    return "\n".join(lines)
+
+def describe_past_invoices(po_number: str, past_invoices: list[Invoice]) -> str:
+    """Return a short text listing what was already billed for a PO."""
+    lines = []
+    for past in past_invoices:
+        if past.po_number == po_number:
+            for item in past.line_items:
+                lines.append(
+                    f"{past.invoice_number}: {item.quantity} x {item.description}"
+                )
+
+    if not lines:
+        return f"No past invoices found for {po_number}."
 
     return "\n".join(lines)
