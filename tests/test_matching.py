@@ -32,13 +32,15 @@ def test_correct_total_is_fine():
 
 
 def test_missing_po_is_caught():
-    result = check_missing_po(load_case("TAL_004").invoice)
+    case = load_case("TAL_004")
+    result = check_missing_po(case.invoice, case.purchase_orders)
     assert result.type == "missing_po_reference"
     assert result.amount_at_risk is None
 
 
 def test_present_po_is_fine():
-    assert check_missing_po(load_case("TAL_003").invoice) is None
+    case = load_case("TAL_003")
+    assert check_missing_po(case.invoice, case.purchase_orders) is None
 
 
 def test_duplicate_is_caught():
@@ -82,6 +84,11 @@ def test_full_delivery_is_fine():
     case = load_case("TAL_007")
     assert check_quantity(case.invoice, case.deliveries) is None
 
+def test_unknown_po_is_caught():
+    case = load_case("TAL_003")
+    invoice = case.invoice.model_copy(update={"po_number": "PO-999"})
+    assert check_missing_po(invoice, case.purchase_orders) is not None
+
 
 @pytest.mark.parametrize("number", range(1, 8))
 def test_all_known_cases(number):
@@ -90,3 +97,5 @@ def test_all_known_cases(number):
         case.invoice, case.purchase_orders, case.deliveries, case.past_invoices
     )
     assert found == case.expected_exceptions
+
+

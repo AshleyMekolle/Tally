@@ -23,9 +23,13 @@ def check_total(invoice: Invoice) -> ExpectedException | None:
     )
 
 
-def check_missing_po(invoice: Invoice) -> ExpectedException | None:
-    """Return an exception if the invoice has no PO number, or None if it has one."""
-    if invoice.po_number is not None:
+def check_missing_po(
+    invoice: Invoice, purchase_orders: list[PurchaseOrder]
+) -> ExpectedException | None:
+    """Return an exception if the PO number is missing or does not exist."""
+    known_numbers = [po.po_number for po in purchase_orders]
+
+    if invoice.po_number in known_numbers:
         return None
 
     return ExpectedException(type=ExceptionType.MISSING_PO_REFERENCE)
@@ -107,7 +111,7 @@ def find_exceptions(
     """Run every check and return the problems found."""
     results = [
         check_total(invoice),
-        check_missing_po(invoice),
+        check_missing_po(invoice, purchase_orders),
         check_duplicate(invoice, past_invoices),
     ]
 
