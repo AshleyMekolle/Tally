@@ -89,6 +89,16 @@ def test_unknown_po_is_caught():
     invoice = case.invoice.model_copy(update={"po_number": "PO-999"})
     assert check_missing_po(invoice, case.purchase_orders) is not None
 
+def test_billing_more_than_delivered_over_time_is_caught():
+    case = load_case("TAL_005")
+    earlier = case.invoice.model_copy(update={"invoice_number": "INV-880"})
+    found = find_exceptions(
+        case.invoice, case.purchase_orders, case.deliveries, [earlier]
+    )
+    assert len(found) == 1
+    assert found[0].type.value == "quantity_mismatch"
+    assert found[0].amount_at_risk == case.invoice.total
+
 
 @pytest.mark.parametrize("number", range(1, 8))
 def test_all_known_cases(number):

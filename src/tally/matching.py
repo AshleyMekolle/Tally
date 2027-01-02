@@ -75,7 +75,9 @@ def check_unit_price(invoice: Invoice, po: PurchaseOrder) -> ExpectedException |
 
 
 def check_quantity(
-    invoice: Invoice, deliveries: list[Delivery]
+    invoice: Invoice,
+    deliveries: list[Delivery],
+    past_invoices: list[Invoice] | None = None,
 ) -> ExpectedException | None:
     """Return an exception if we are charged for more than was delivered."""
     delivered = {}
@@ -85,13 +87,23 @@ def check_quantity(
                 name = standard_name(item.description)
                 delivered[name] = delivered.get(name, 0) + item.quantity
 
+    billed = {}
+    for past in past_invoices or []:
+        same_po = past.po_number == invoice.po_number
+        same_number = past.invoice_number == invoice.invoice_number
+        if same_po and not same_number:
+            for item in past.line_items:
+                name = standard_name(item.description)
+                billed[name] = billed.get(name, 0) + item.quantity
+
     undelivered_cost = Decimal("0")
 
     for item in invoice.line_items:
-        received = delivered.get(standard_name(item.description), 0)
-        if item.quantity > received:
-            missing = (item.quantity - received) * item.unit_price
-            undelivered_cost = undelivered_cost + missing
+        name = standard_name(item.description)
+        left = max(delivered.get(name, 0) - billed.get(name, 0), 0)
+        if item.quantity > left:
+            undelivered_cost += (item.quantity - left) * item.unit_price
+        billed[name] = billed.get(name, 0) + item.quantity
 
     if undelivered_cost == 0:
         return None
@@ -118,6 +130,6 @@ def find_exceptions(
     for po in purchase_orders:
         if po.po_number == invoice.po_number:
             results.append(check_unit_price(invoice, po))
-            results.append(check_quantity(invoice, deliveries))
+            results.append(check_quantity(invoice, deliveries, past_invoices))
 
     return [result for result in results if result is not None]
