@@ -1,5 +1,8 @@
 # Tally
 
+<img width="1280" height="831" alt="image" src="https://github.com/user-attachments/assets/85dcf27a-326a-41f7-9556-9b551b9689ae" />
+
+
 **Tally checks supplier invoices before they are paid.** It reads the PDF, compares it with what was ordered and delivered, explains what looks wrong, and waits for a person to approve or reject.
 
 **[Try the live demo](https://tally-three-pied.vercel.app)**. The backend runs on a free server, so the first load can take about a minute. All invoices in the demo are made up.
