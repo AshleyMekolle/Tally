@@ -2,7 +2,7 @@ from langchain.agents import create_agent
 from langchain_groq import ChatGroq
 
 from tally.investigation import build_tools
-from tally.matching import find_exceptions
+from tally.matching import find_exceptions, find_warnings
 from tally.models import Case
 
 SYSTEM_PROMPT = """You investigate supplier invoice problems for a finance team.
@@ -14,9 +14,10 @@ Before you answer, if the invoice has a PO number:
 3. Call get_purchase_order to see what was ordered and the agreed prices.
 
 Rules:
-- Only state facts from the invoice, the problems, or the tool results.
+- Only state facts from the invoice, the problems, the warnings, or the tool results.
 - Never say you checked something unless you called a tool for it.
 - A delivery shows what arrived. A purchase order shows what was ordered.
+- If there is a warning, tell the human which product to check.
 - If you cannot find the cause, say so.
 - Answer in at most 3 short sentences.
 - Do not approve or reject the invoice."""
@@ -27,7 +28,8 @@ def investigate(case: Case) -> str:
     problems = find_exceptions(
         case.invoice, case.purchase_orders, case.deliveries, case.past_invoices
     )
-    if not problems:
+    warnings = find_warnings(case.invoice, case.purchase_orders)
+    if not problems and not warnings:
         return "No problems found."
 
     agent = create_agent(
@@ -38,6 +40,8 @@ def investigate(case: Case) -> str:
 
     problem_text = "\n".join(problem.model_dump_json() for problem in problems)
     message = f"Invoice:\n{case.invoice.model_dump_json()}\n\nProblems:\n{problem_text}"
+    if warnings:
+        message += "\n\nWarnings:\n" + "\n".join(warnings)
 
     result = agent.invoke(
         {"messages": [{"role": "user", "content": message}]},

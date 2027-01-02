@@ -113,6 +113,11 @@ def check_quantity(
         amount_at_risk=undelivered_cost,
     )
 
+def find_unmatched_products(invoice: Invoice, po: PurchaseOrder) -> list[str]:
+    """Return invoice products that are not on the purchase order."""
+    known = {standard_name(item.description) for item in po.line_items}
+
+    return [item.description for item in invoice.line_items if standard_name(item.description) not in known]
 
 def find_exceptions(
     invoice: Invoice,
@@ -128,8 +133,27 @@ def find_exceptions(
     ]
 
     for po in purchase_orders:
-        if po.po_number == invoice.po_number:
-            results.append(check_unit_price(invoice, po))
-            results.append(check_quantity(invoice, deliveries, past_invoices))
+            if po.po_number == invoice.po_number:
+                unmatched = find_unmatched_products(invoice, po)
+                matched_items = [
+                    item
+                    for item in invoice.line_items
+                    if item.description not in unmatched
+                ]
+                matched = invoice.model_copy(update={"line_items": matched_items})
+
+                results.append(check_unit_price(invoice, po))
+                results.append(check_quantity(matched, deliveries, past_invoices))
 
     return [result for result in results if result is not None]
+
+
+def find_warnings(invoice: Invoice, purchase_orders: list[PurchaseOrder]) -> list[str]:
+    """Return messages about products a human needs to check."""
+    warnings = []
+    for po in purchase_orders:
+        if po.po_number == invoice.po_number:
+            for name in find_unmatched_products(invoice, po):
+                warnings.append(f"Could not match '{name}' to {po.po_number}.")
+
+    return warnings

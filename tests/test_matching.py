@@ -10,6 +10,8 @@ from tally.matching import (
     check_total,
     check_unit_price,
     find_exceptions,
+    find_unmatched_products,
+    find_warnings,
 )
 
 from tally.investigation import (
@@ -143,6 +145,37 @@ def test_describe_purchase_order_ignores_other_pos():
 
 def test_describe_purchase_order_says_when_nothing_found():
     assert "No purchase order found" in describe_purchase_order("PO-999", [])
+
+def test_known_products_are_matched():
+    case = load_case("TAL_001")
+    assert find_unmatched_products(case.invoice, case.purchase_orders[0]) == []
+
+
+def test_unknown_product_is_reported():
+    case = load_case("TAL_001")
+    item = case.invoice.line_items[0].model_copy(
+        update={"description": "mystery product"}
+    )
+    invoice = case.invoice.model_copy(update={"line_items": [item]})
+    found = find_unmatched_products(invoice, case.purchase_orders[0])
+    assert found == ["mystery product"]
+
+def test_unmatched_product_gives_warning_not_false_alarm():
+    case = load_case("TAL_001")
+    item = case.invoice.line_items[0].model_copy(
+        update={"description": "mystery product"}
+    )
+    invoice = case.invoice.model_copy(update={"line_items": [item]})
+    found = find_exceptions(
+        invoice, case.purchase_orders, case.deliveries, case.past_invoices
+    )
+    assert found == []
+    assert len(find_warnings(invoice, case.purchase_orders)) == 1
+
+
+def test_matched_products_give_no_warning():
+    case = load_case("TAL_001")
+    assert find_warnings(case.invoice, case.purchase_orders) == []
 
 @pytest.mark.parametrize("number", range(1, 8))
 def test_all_known_cases(number):
