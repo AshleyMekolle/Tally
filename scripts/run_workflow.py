@@ -24,11 +24,14 @@ with PostgresSaver.from_conn_string(os.environ["DATABASE_URL"]) as checkpointer:
     if action == "start":
         path = Path("data/cases") / f"{case_id}.json"
         case = json.loads(path.read_text(encoding="utf-8"))
-        result = graph.invoke({"case": case}, config)
-        print(result.get("explanation", "No problems found."))
+        case.pop("invoice")
+        pdf_path = f"data/pdfs/{case_id}.pdf"
+        print(f"Reading {pdf_path}")
+        result = graph.invoke({"case": case, "pdf_path": pdf_path}, config)
+        print(result.get("explanation") or "No problems found.")
         if "__interrupt__" in result:
             print("PAUSED: waiting for a human.")
     else:
         result = graph.invoke(Command(resume=action), config)
         print("Decision saved:", result["decision"])
-        print(result.get("explanation") or "No problems found.")
+        print(result.get("email") or "No email needed.")

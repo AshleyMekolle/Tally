@@ -7,6 +7,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Command
 
 from tally.workflow import build_graph, route_after_match
+from tally.models import Case
 
 
 @pytest.fixture(autouse=True)
@@ -76,3 +77,17 @@ def test_new_run_clears_old_email():
     run_case("TAL_006", graph)
     result = graph.invoke(Command(resume="approve"), CONFIG)
     assert result["email"] == ""
+
+
+def test_workflow_reads_invoice_from_pdf(monkeypatch):
+    text = Path("data/cases/TAL_006.json").read_text(encoding="utf-8")
+    invoice = Case.model_validate_json(text).invoice
+    monkeypatch.setattr("tally.workflow.extract_invoice", lambda text: invoice)
+
+    case = json.loads(text)
+    case.pop("invoice")
+    graph = build_graph(InMemorySaver())
+    result = graph.invoke(
+        {"case": case, "pdf_path": "data/pdfs/TAL_006.pdf"}, CONFIG
+    )
+    assert result["problems"][0]["type"] == "quantity_mismatch"
