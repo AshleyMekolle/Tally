@@ -6,10 +6,10 @@ build-backend = "setuptools.build_meta"
 name = "tally"
 version = "0.1.0"
 requires-python = ">=3.11"
-dependencies = ["pydantic>=2", "langchain>=1", "langchain-groq", "pypdf", "python-dotenv", "langgraph", "langgraph-checkpoint-postgres", "psycopg[binary]"]
+dependencies = ["pydantic>=2", "langchain>=1", "langchain-groq", "pypdf", "python-dotenv", "langgraph", "langgraph-checkpoint-postgres", "psycopg[binary]", "psycopg-pool", "fastapi", "uvicorn"]
 
 [project.optional-dependencies]
-dev = ["pytest", "ruff", "fpdf2"]
+dev = ["pytest", "ruff", "fpdf2", "httpx2"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
