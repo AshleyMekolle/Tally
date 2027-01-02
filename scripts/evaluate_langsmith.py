@@ -1,4 +1,6 @@
 import json
+import sys
+import time
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -12,19 +14,26 @@ from tally.pdf_reader import read_pdf_text
 
 load_dotenv()
 
-DATASET = "tally-known-invoices"
+FOLDERS = {"known": Path("data"), "holdout": Path("data/holdout")}
+
+if len(sys.argv) != 2 or sys.argv[1] not in FOLDERS:
+    sys.exit("Use known or holdout.")
+
+name = sys.argv[1]
+folder = FOLDERS[name]
+dataset_name = f"tally-{name}-invoices"
 
 
 def load_examples() -> list[dict]:
     """Split each case into what Tally sees and the correct answers."""
     examples = []
-    for path in sorted(Path("data/cases").glob("*.json")):
+    for path in sorted((folder / "cases").glob("*.json")):
         case = json.loads(path.read_text(encoding="utf-8"))
         answers = {
             "invoice": case.pop("invoice"),
             "problems": case.pop("expected_exceptions"),
         }
-        pdf_path = f"data/pdfs/{case['case_id']}.pdf"
+        pdf_path = (folder / "pdfs" / f"{path.stem}.pdf").as_posix()
         examples.append(
             {"inputs": {"case": case, "pdf_path": pdf_path}, "outputs": answers}
         )
@@ -33,6 +42,7 @@ def load_examples() -> list[dict]:
 
 def run_tally(inputs: dict) -> dict:
     """Read one PDF and find its problems."""
+    time.sleep(10)
     invoice = extract_invoice(read_pdf_text(Path(inputs["pdf_path"])))
     case = Case.model_validate(
         {
@@ -67,13 +77,13 @@ def correct_problems(outputs: dict, reference_outputs: dict) -> bool:
 
 client = Client()
 
-if not client.has_dataset(dataset_name=DATASET):
-    dataset = client.create_dataset(dataset_name=DATASET)
+if not client.has_dataset(dataset_name=dataset_name):
+    dataset = client.create_dataset(dataset_name=dataset_name)
     client.create_examples(dataset_id=dataset.id, examples=load_examples())
 
 client.evaluate(
     run_tally,
-    data=DATASET,
+    data=dataset_name,
     evaluators=[correct_invoice, correct_problems],
-    experiment_prefix="known-invoices",
+    experiment_prefix=f"{name}-invoices",
 )

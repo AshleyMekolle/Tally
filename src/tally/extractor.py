@@ -1,6 +1,7 @@
 from langchain_groq import ChatGroq
 
 from tally.models import Invoice
+from tally.products import clean_description
 
 SYSTEM_PROMPT = """You read supplier invoices in English and French.
 Fill in the invoice fields using only the text you are given.
@@ -20,9 +21,13 @@ def extract_invoice(text: str) -> Invoice:
         Invoice, method="json_schema", strict=True
     )
 
-    return structured_model.invoke(
+    invoice = structured_model.invoke(
         [
             {"role": "system", "content": SYSTEM_PROMPT},
             {"role": "user", "content": text},
         ]
     )
+    for item in invoice.line_items:
+        item.description = clean_description(item.description)
+
+    return invoice
