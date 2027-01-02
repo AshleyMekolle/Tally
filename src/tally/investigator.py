@@ -7,10 +7,18 @@ from tally.models import Case
 
 SYSTEM_PROMPT = """You investigate supplier invoice problems for a finance team.
 Python has already found the problems. Do not recalculate the amounts.
-Always use the tools to look up the facts before you answer.
-Only state facts from the invoice, the problems, or the tools.
-If you cannot find the cause, say so.
-Answer in at most 3 short sentences. Do not approve or reject the invoice."""
+
+Before you answer, if the invoice has a PO number:
+1. Call get_deliveries to see what was delivered.
+2. Call get_past_invoices to see what was already billed.
+
+Rules:
+- Only state facts from the invoice, the problems, or the tool results.
+- Never say you checked something unless you called a tool for it.
+- A delivery shows what arrived. A purchase order shows what was ordered.
+- If you cannot find the cause, say so.
+- Answer in at most 3 short sentences.
+- Do not approve or reject the invoice."""
 
 
 def investigate(case: Case) -> str:
