@@ -3,6 +3,7 @@ from typing import TypedDict
 from langgraph.graph import END, START, StateGraph
 
 from tally.matching import find_exceptions, find_warnings
+from tally.investigator import investigate
 from tally.models import Case
 
 
@@ -10,6 +11,7 @@ class TallyState(TypedDict, total=False):
     case: dict
     problems: list[dict]
     warnings: list[str]
+    explanation: str
 
 
 def match(state: TallyState) -> dict:
@@ -24,10 +26,26 @@ def match(state: TallyState) -> dict:
     }
 
 
+def investigate_step(state: TallyState) -> dict:
+    """Ask the agent to explain the problems."""
+    case = Case.model_validate(state["case"])
+    return {"explanation": investigate(case)}
+
+
+def route_after_match(state: TallyState) -> str:
+    """Choose the next step after the Python checks."""
+    if state["problems"] or state["warnings"]:
+        return "investigate"
+
+    return END
+
+
 def build_graph():
     """Connect the steps of the Tally workflow."""
     graph = StateGraph(TallyState)
     graph.add_node("match", match)
+    graph.add_node("investigate", investigate_step)
     graph.add_edge(START, "match")
-    graph.add_edge("match", END)
+    graph.add_conditional_edges("match", route_after_match, ["investigate", END])
+    graph.add_edge("investigate", END)
     return graph.compile()
