@@ -11,6 +11,7 @@ Rules:
 - If the numbers do not add up, copy them exactly as printed. Never correct or recalculate them.
 - If the PO number is not on the invoice, set po_number to null. Never guess or invent one.
 - Dates are written day first. "05/11/2026" means 5 November 2026.
+- The description is the full product name with its packaging, but no quantity or price. "5 x sugar, bag @ 10 000 RWF = 50 000 RWF" gives "sugar, bag".
 """
 
 

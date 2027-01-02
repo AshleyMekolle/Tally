@@ -18,5 +18,6 @@ def standard_name(description: str) -> str:
     return PRODUCT_NAMES.get(cleaned, cleaned)
 
 def clean_description(description: str) -> str:
-    """Remove a quantity at the start, such as '20 x '."""
-    return re.sub(r"^\d+\s*[x×]\s+", "", description.strip(), flags=re.IGNORECASE)
+    """Keep only the product name, without quantity or price."""
+    name = re.sub(r"^\d+\s*[x\u00d7]\s+", "", description.strip(), flags=re.IGNORECASE)
+    return re.sub(r"\s*@.*$", "", name)

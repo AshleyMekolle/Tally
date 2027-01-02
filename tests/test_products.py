@@ -23,3 +23,7 @@ def test_new_french_products_are_translated():
     assert standard_name("Huile de cuisson, carton") == "cooking oil, carton"
     assert standard_name("haricots, sac") == "beans, bag"
     assert standard_name("sel, carton") == "salt, carton"
+
+def test_price_is_removed_from_description():
+    text = "haricots, sac @ 38 000 RWF = 6 840 000 RWF"
+    assert clean_description(text) == "haricots, sac"
