@@ -45,7 +45,7 @@ def test_clean_invoice_skips_investigator():
 def test_workflow_pauses_for_human():
     result = run_case("TAL_006")
     assert "__interrupt__" in result
-    assert "decision" not in result
+    assert result["decision"] == ""
 
 
 def test_workflow_resumes_with_decision():
@@ -53,3 +53,26 @@ def test_workflow_resumes_with_decision():
     run_case("TAL_006", graph)
     result = graph.invoke(Command(resume="reject"), CONFIG)
     assert result["decision"] == "reject"
+
+def decide(answer: str) -> dict:
+    graph = build_graph(InMemorySaver())
+    run_case("TAL_006", graph)
+    return graph.invoke(Command(resume=answer), CONFIG)
+
+
+def test_reject_drafts_email_with_exact_amount():
+    result = decide("reject")
+    assert result["case"]["invoice"]["invoice_number"] in result["email"]
+    assert "100,000" in result["email"]
+
+
+def test_approve_writes_no_email():
+    assert decide("approve")["email"] == ""
+
+def test_new_run_clears_old_email():
+    graph = build_graph(InMemorySaver())
+    run_case("TAL_006", graph)
+    graph.invoke(Command(resume="reject"), CONFIG)
+    run_case("TAL_006", graph)
+    result = graph.invoke(Command(resume="approve"), CONFIG)
+    assert result["email"] == ""

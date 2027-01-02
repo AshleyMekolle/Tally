@@ -31,3 +31,4 @@ with PostgresSaver.from_conn_string(os.environ["DATABASE_URL"]) as checkpointer:
     else:
         result = graph.invoke(Command(resume=action), config)
         print("Decision saved:", result["decision"])
+        print(result.get("explanation") or "No problems found.")
