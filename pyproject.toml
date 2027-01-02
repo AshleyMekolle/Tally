@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "tally"
 version = "0.1.0"
 requires-python = ">=3.11"
-dependencies = ["pydantic>=2", "langchain>=1", "langchain-groq", "pypdf", "python-dotenv"]
+dependencies = ["pydantic>=2", "langchain>=1", "langchain-groq", "pypdf", "python-dotenv", "langgraph"]
 
 [project.optional-dependencies]
 dev = ["pytest", "ruff", "fpdf2"]
